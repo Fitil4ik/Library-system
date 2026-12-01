@@ -44,3 +44,6 @@
 1. Одна декларативна компонентна діаграма у синтаксисі Mermaid (`flowchart`) у файлі `Lab5/diagram.md`.
 2. Чітко відображена межа системи `LibrarySystem`, розбиття на архітектурні шари (UI, API, сервіси, Data Access, БД) та зовнішні сервіси поза межею системи.
 3. Для кожної взаємодії явно показані provided та required інтерфейси, а напрямки залежностей не мають циклів.
+4. Інкапсуляція логіки в `ILoanService`: інтерфейс сервісу має містити лише публічні точки входу `processReturn()` та `processLostBook()` без виносу внутрішньої перевірки `checkLoanStatus()`, що відповідає межам відповідальності з Лаб 3.
+5. Точна відповідність сигнатур методів до Лаб 3: `IReturnAPI` містить `initiateReturn()` та `reportLostBook()`; `ILoanRepository` містить `getActiveLoan()`, `saveCalculatedFine()` та `closeLoan()`; `IBookRepository` містить `updateBookStatus()`; `IReaderRepository` містить `getReaderEmail()`; `IPaymentGateway` містить `processPayment()`; `IEmailService` містить `sendConfirmation()`.
+6. Деталізація даних і політики викликів: у вузлі `LibraryDB` явно відобразити ключові поля та статуси сутностей із Лаб 1 і Лаб 4 (`return_date`, `fine_amount`, `AVAILABLE`, `LOANED`, `LOST`), а на залежності до `IPaymentGateway` вказати обмеження повторів (`sync, max 3 retries on timeout`).
