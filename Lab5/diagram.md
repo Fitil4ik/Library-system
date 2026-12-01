@@ -40,15 +40,15 @@ flowchart TD
 
         subgraph ServiceLayer ["Service Layer"]
             direction TB
-            ILoanService(["«interface»<br/><b>ILoanService</b><br/>+ checkLoanStatus()<br/>+ processReturn()<br/>+ processLostBook()"]):::ifaceStyle
+            ILoanService(["«interface»<br/><b>ILoanService</b><br/>+ processReturn()<br/>+ processLostBook()"]):::ifaceStyle
             LoanService["«component»<br/><b>LoanService</b><br/><i>UC_CheckLoanStatus, UC_PayFine,<br/>UC_SendNotification</i>"]:::compStyle
             LoanService ---o ILoanService
         end
 
         subgraph DataAccessLayer ["Data Access Layer"]
             direction TB
-            ILoanRepository(["«interface»<br/><b>ILoanRepository</b><br/>+ findActiveLoan()<br/>+ applyFine()<br/>+ closeLoan()"]):::ifaceStyle
-            IBookRepository(["«interface»<br/><b>IBookRepository</b><br/>+ getBookStatus()<br/>+ updateBookStatus()"]):::ifaceStyle
+            ILoanRepository(["«interface»<br/><b>ILoanRepository</b><br/>+ getActiveLoan()<br/>+ saveCalculatedFine()<br/>+ closeLoan()"]):::ifaceStyle
+            IBookRepository(["«interface»<br/><b>IBookRepository</b><br/>+ updateBookStatus()"]):::ifaceStyle
             IReaderRepository(["«interface»<br/><b>IReaderRepository</b><br/>+ getReaderEmail()"]):::ifaceStyle
 
             LoanRepository["«component»<br/><b>LoanRepository</b>"]:::compStyle
@@ -63,7 +63,7 @@ flowchart TD
         subgraph DatabaseLayer ["Database Layer"]
             direction TB
             IDataSource(["«interface»<br/><b>IDataSource</b><br/>+ executeQuery()<br/>+ executeUpdate()"]):::ifaceStyle
-            LibraryDB[("«database»<br/><b>LibraryDB</b><br/>Tables: Reader, Book, Loan")]:::dbStyle
+            LibraryDB[("«database»<br/><b>LibraryDB</b><br/>Tables: Reader, Book, Loan<br/>Loan: return_date, fine_amount<br/>Book status: AVAILABLE, LOANED, LOST")]:::dbStyle
             LibraryDB ---o IDataSource
         end
     end
@@ -71,14 +71,14 @@ flowchart TD
     %% Зовнішні інтеграції поза межами системи
     subgraph PaymentGatewayBlock ["«external» PaymentGateway"]
         direction TB
-        IPaymentGateway(["«interface»<br/><b>IPaymentGateway</b><br/>+ chargeFine()"]):::ifaceStyle
+        IPaymentGateway(["«interface»<br/><b>IPaymentGateway</b><br/>+ processPayment()"]):::ifaceStyle
         PaymentGateway["«external system»<br/><b>PaymentGateway</b>"]:::extStyle
         PaymentGateway ---o IPaymentGateway
     end
 
     subgraph EmailServiceBlock ["«external» EmailService"]
         direction TB
-        IEmailService(["«interface»<br/><b>IEmailService</b><br/>+ sendReceipt()<br/>+ sendConfirmation()"]):::ifaceStyle
+        IEmailService(["«interface»<br/><b>IEmailService</b><br/>+ sendConfirmation()"]):::ifaceStyle
         EmailService["«external system»<br/><b>EmailService</b>"]:::extStyle
         EmailService ---o IEmailService
     end
@@ -96,6 +96,6 @@ flowchart TD
     BookRepository -.-> IDataSource
     ReaderRepository -.-> IDataSource
 
-    LoanService -.->|"«sync, retry»"| IPaymentGateway
+    LoanService -.->|"«sync, max 3 retries on timeout»"| IPaymentGateway
     LoanService -.->|"«async»"| IEmailService
 ```
